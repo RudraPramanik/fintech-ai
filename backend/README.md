@@ -1,8 +1,7 @@
-# PIN Reset Harness — Backend (Milestone 2)
+# PIN Reset Harness — Backend
 
 Deterministic PIN recovery security boundary plus a LangGraph conversational harness.
 The LLM guides users; only backend services verify OTP/identity and issue authorization.
-No frontend in this milestone.
 
 ## Stack
 
@@ -10,7 +9,8 @@ No frontend in this milestone.
 - PostgreSQL (local and hosted via `DATABASE_URL`)
 - SQLAlchemy 2 + psycopg
 - LangGraph conversational orchestration
-- OpenAI-compatible provider adapter (optional; default `fake` provider for CI)
+- LLM providers: `fake` (default), OpenAI-compatible, NVIDIA NIM, Gemini (with model fallbacks)
+- CORS for the Milestone 3 Next.js frontend
 - pytest
 
 ## Setup
@@ -62,26 +62,30 @@ With `DEMO_EXPOSE_OTP=true`, `POST /api/pin-recovery/start` returns `demo_otp` f
 
 Authorization is issued automatically when OTP + required challenges succeed. `authorize-demo` cannot mint early access. Conversation cannot skip challenges, reset counters, or grant PIN-reset authorization.
 
-### Conversation example
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/pin-recovery/<session_id>/conversation ^
-  -H "Content-Type: application/json" ^
-  -d "{\"message\":\"How do I reset my PIN?\"}"
-```
-
-Response includes `assistant_message`, classified `intent`, sanitized `session_context`, and `fallback`.
-
 ## LLM configuration
 
 | Variable | Default | Notes |
 |----------|---------|--------|
-| `LLM_PROVIDER` | `fake` | `fake` for offline/CI; `openai` for live demos |
-| `LLM_API_KEY` | empty | Required when `LLM_PROVIDER=openai` |
-| `LLM_MODEL` | `gpt-4o-mini` | OpenAI model id |
+| `LLM_PROVIDER` | `fake` | `fake` \| `openai` \| `nvidia_nim` \| `gemini` |
+| `LLM_MODEL` | `gpt-4o-mini` | May use prefixed refs, e.g. `nvidia_nim/nvidia/...` |
+| `LLM_MODEL_FALLBACKS` | empty | Comma-separated distinct fallbacks, e.g. `gemini/gemini-2.5-flash` |
+| `LLM_API_KEY` | empty | OpenAI provider |
+| `NVIDIA_NIM_API_KEY` | empty | NIM provider |
+| `NVIDIA_NIM_API_BASE` | NVIDIA integrate URL | OpenAI-compatible base |
+| `GEMINI_API_KEY` | empty | Gemini provider |
 | `LLM_TIMEOUT_SECONDS` | `15` | Per-request timeout |
 | `LLM_MAX_RETRIES` | `2` | Transient failure retries |
-| `LLM_FALLBACK_MESSAGE` | (safe canned text) | Returned when the model fails; never claims success |
+| `LLM_FALLBACK_MESSAGE` | (safe canned text) | Returned when models fail; never claims success |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins |
+
+Operator-pinned live demo inventory (local `.env` only):
+
+- Primary: `nvidia_nim/nvidia/nemotron-3-super-120b-a12b`
+- Fallback: `gemini/gemini-2.5-flash`
+
+## Frontend pairing
+
+Run the Next.js app from `../frontend` with `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`. Ensure `CORS_ORIGINS` includes the frontend origin.
 
 ## Tests
 

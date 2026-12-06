@@ -1,7 +1,7 @@
 [project]
 name = "pin-reset-harness-backend"
-version = "0.2.0"
-description = "PIN recovery backend with LangGraph conversational harness (Milestone 2)"
+version = "0.3.0"
+description = "PIN recovery backend with LangGraph conversational harness and multi-provider LLM support"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,6 +14,7 @@ dependencies = [
   "python-dotenv>=1.0.0",
   "langgraph>=0.2.0",
   "openai>=1.54.0",
+  "google-genai>=1.0.0",
 ]
 
 [project.optional-dependencies]

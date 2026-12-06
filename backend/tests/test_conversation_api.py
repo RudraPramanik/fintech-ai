@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.api.deps import get_llm_provider
-from app.harness.provider import FakeLLMProvider, ProviderError
+from app.harness.provider import ChainingLLMProvider, FakeLLMProvider, ProviderError
 from app.harness.schemas import ConversationDecision
 from app.main import app
 from tests.test_helpers import advance_to_identity, assert_no_secrets, start_session
@@ -114,3 +114,32 @@ def test_conversation_provider_timeout_fallback(client, db_session):
     assert body["session_context"]["authorization_issued"] is False
     status = client.get(f"/api/pin-recovery/{session_id}/status")
     assert status.json()["status"] == "OTP_PENDING"
+
+
+def test_exhausted_model_fallbacks_leave_security_unchanged(client, db_session):
+    started = start_session(client)
+    session_id = started.json()["session_id"]
+    before = client.get(f"/api/pin-recovery/{session_id}/status").json()
+    provider = ChainingLLMProvider(
+        [
+            FakeLLMProvider(fail_with=ProviderError("primary"), name="primary"),
+            FakeLLMProvider(fail_with=ProviderError("fallback"), name="fallback"),
+        ]
+    )
+    app.dependency_overrides[get_llm_provider] = lambda: provider
+    try:
+        resp = client.post(
+            f"/api/pin-recovery/{session_id}/conversation",
+            json={"message": "help me"},
+        )
+    finally:
+        app.dependency_overrides.pop(get_llm_provider, None)
+
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["fallback"] is True
+    after = client.get(f"/api/pin-recovery/{session_id}/status").json()
+    assert after["status"] == before["status"]
+    assert after["completed_challenges"] == before["completed_challenges"]
+    assert after["authorization_issued"] is False
+    assert after["locked_out"] is False

@@ -110,7 +110,8 @@ the backend policy and tests.
                                                   workflow orchestration
 
   LLM                     Provider abstraction    Intent understanding
-                                                  and response generation
+                          (fake / OpenAI /        and response generation
+                          NVIDIA NIM / Gemini)
 
   Database                PostgreSQL              Demo persistence (local
                                                   and hosted via
@@ -136,6 +137,19 @@ Keep the LLM provider behind a small interface so the application is not
 tightly coupled to one vendor. Do not add RAG, vector databases,
 multiple agents, or multi-agent orchestration; they are unnecessary for
 this learning objective.
+
+### Operator-pinned demo models (Milestone 3+)
+
+For live local demos (never commit secrets; use empty placeholders in
+`.env.example`):
+
+- Primary: `nvidia_nim/nvidia/nemotron-3-super-120b-a12b` via
+  `NVIDIA_NIM_API_KEY` + `NVIDIA_NIM_API_BASE`
+- Distinct fallback: `gemini/gemini-2.5-flash` via `GEMINI_API_KEY`
+- CI/default: `LLM_PROVIDER=fake`
+
+The browser frontend talks to FastAPI with CORS allowed for
+`http://localhost:3000` by default (`CORS_ORIGINS`).
 
 ## 5. Architecture
 
@@ -687,27 +701,28 @@ pin-reset-harness/
 ├── frontend/
 │   ├── app/
 │   ├── components/
+│   │   ├── RecoveryApp.tsx
 │   │   ├── ChatWindow.tsx
 │   │   ├── ChatMessage.tsx
 │   │   ├── ChallengeInput.tsx
 │   │   ├── inputs/
 │   │   ├── VerificationStatus.tsx
 │   │   └── PinResetDemo.tsx
-│   └── lib/
+│   ├── lib/
+│   │   ├── api.ts
+│   │   ├── schemas.ts
+│   │   └── types.ts
+│   └── .env.example          # NEXT_PUBLIC_API_BASE_URL only
 │
 ├── backend/
 │   ├── app/
 │   │   ├── api/
-│   │   ├── agents/
+│   │   ├── harness/          # LangGraph conversation (M2+)
+│   │   │   ├── provider.py   # fake / openai / nvidia_nim / gemini + fallbacks
 │   │   │   ├── graph.py
-│   │   │   ├── nodes.py
-│   │   │   ├── state.py
-│   │   │   └── prompts.py
-│   │   ├── harness/
 │   │   │   ├── context.py
-│   │   │   ├── tool_registry.py
-│   │   │   ├── input_guard.py
-│   │   │   └── output_guard.py
+│   │   │   ├── tools.py
+│   │   │   └── service.py
 │   │   ├── services/
 │   │   │   ├── otp_service.py
 │   │   │   ├── identity_service.py
@@ -715,21 +730,27 @@ pin-reset-harness/
 │   │   │   └── mock_banking.py
 │   │   ├── schemas/
 │   │   └── config.py
-│   └── tests/
+│   ├── tests/
+│   └── .env.example
 │
-├── evaluations/
+├── evaluations/              # Milestone 4
 │   ├── datasets/
-│   │   ├── normal.jsonl
-│   │   ├── adversarial.jsonl
-│   │   └── ambiguous_inputs.jsonl
 │   ├── run_evals.py
-│   ├── metrics.py
 │   └── reports/
 │
-├── docker-compose.yml
-├── .env.example
+├── openspec/
+├── blueprint.md
 └── README.md
 ```
+
+### Local run (Milestone 3)
+
+1. Start PostgreSQL and the FastAPI backend (`cd backend`, `LLM_PROVIDER=fake` by default).
+2. CORS allows the Next.js origin (`CORS_ORIGINS=http://localhost:3000`).
+3. Start the frontend (`cd frontend`, `npm run dev`) with
+   `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`.
+4. Walk start → OTP → identity challenges → simulated PIN reset. Chat never
+   verifies; authorization comes only from the backend.
 
 ## 10. Working with your coding agent
 
