@@ -66,11 +66,40 @@ export type ConversationResponse = {
   tool_traces?: unknown[];
 };
 
-export type ChatMessage = {
-  id: string;
-  role: "user" | "assistant" | "system";
-  content: string;
-};
+export type VerificationOutcome = "success" | "failure" | "incomplete" | "info";
+
+/** Discriminated conversation timeline messages for the unified recovery harness. */
+export type ConversationMessage =
+  | {
+      id: string;
+      type: "assistant";
+      content: string;
+    }
+  | {
+      id: string;
+      type: "user";
+      content: string;
+    }
+  | {
+      id: string;
+      type: "system_status";
+      content: string;
+    }
+  | {
+      id: string;
+      type: "verification_result";
+      content: string;
+      outcome: VerificationOutcome;
+    }
+  | {
+      id: string;
+      type: "authorization_result";
+      content: string;
+      issued: boolean;
+    };
+
+/** @deprecated Prefer ConversationMessage — kept as alias for gradual migration. */
+export type ChatMessage = ConversationMessage;
 
 export type ApiErrorBody = {
   detail?:

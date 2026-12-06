@@ -127,6 +127,16 @@ describe("PIN reset authorization gate", () => {
 
   it("irrelevant chat does not change active challenge type", async () => {
     const user = userEvent.setup();
+    const dobStatus = {
+      ...baseStatus,
+      current_challenge: {
+        challenge_id: "c2",
+        challenge_type: "date_of_birth",
+        question: "What is your date of birth?",
+        input_type: "date",
+        format: "DD/MM/YY",
+      },
+    };
     vi.mocked(api.start).mockResolvedValue({
       session_id: "sess-1",
       purpose: "PIN_RESET",
@@ -134,28 +144,29 @@ describe("PIN reset authorization gate", () => {
       expires_at: "2099-01-01T00:00:00Z",
       demo_otp: null,
     });
-    vi.mocked(api.getStatus).mockResolvedValue(baseStatus);
+    vi.mocked(api.getStatus).mockResolvedValue(dobStatus);
     vi.mocked(api.conversation).mockResolvedValue({
       assistant_message: "Let's stay on PIN recovery.",
       intent: "irrelevant",
       fallback: false,
-      session_context: baseStatus,
+      session_context: dobStatus,
     });
 
     const view = render(<RecoveryApp />);
     await user.click(view.getByRole("button", { name: /start pin recovery/i }));
     await waitFor(() => {
       expect(view.getByTestId("active-challenge-type")).toHaveTextContent(
-        "registered_name",
+        "date_of_birth",
       );
     });
-    await user.type(view.getByLabelText(/message/i), "talk about football");
+    await user.type(view.getByTestId("recovery-chat-input"), "talk about football");
     await user.click(view.getByRole("button", { name: /send/i }));
     await waitFor(() => {
       expect(view.getByText(/stay on pin recovery/i)).toBeInTheDocument();
     });
+    expect(api.submitAnswer).not.toHaveBeenCalled();
     expect(view.getByTestId("active-challenge-type")).toHaveTextContent(
-      "registered_name",
+      "date_of_birth",
     );
   });
 });

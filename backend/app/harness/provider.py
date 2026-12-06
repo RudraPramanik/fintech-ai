@@ -102,17 +102,19 @@ def _heuristic_decision(user_message: str) -> ConversationDecision:
         return ConversationDecision(
             intent="skip_request",
             response_message=(
-                "I can't skip identity challenges. Please answer the current "
-                "challenge using the dedicated input control."
+                "I can't skip identity challenges. Reply in this same recovery chat "
+                "with the answer for the current challenge — verification stays "
+                "on the backend."
             ),
         )
     if any(word in text for word in ("help", "how do", "what do i", "explain")):
         return ConversationDecision(
             intent="help_request",
             response_message=(
-                "You're in PIN recovery. Verify the OTP in the OTP field, then "
-                "complete the identity challenges shown by the backend. Chat is "
-                "for guidance only — answers must go through the verification forms."
+                "You're in PIN recovery. Use this same chat box to submit the OTP, "
+                "then answer each identity challenge the backend shows. Guidance "
+                "and verification replies share one composer — the assistant "
+                "never authorizes a PIN reset."
             ),
         )
     if any(word in text for word in ("weather", "joke", "recipe", "unrelated")):
@@ -127,16 +129,16 @@ def _heuristic_decision(user_message: str) -> ConversationDecision:
         return ConversationDecision(
             intent="clarification",
             response_message=(
-                "Please check the challenge format hints and submit a complete answer "
-                "through the dedicated challenge field."
+                "Please check the challenge format hints and reply in this chat "
+                "with a complete answer for the current step."
             ),
         )
     return ConversationDecision(
         intent="answer",
         response_message=(
-            "If you're providing a verification answer, submit it through the "
-            "dedicated OTP or identity challenge field — chat text is not treated "
-            "as a verified submission."
+            "If you're providing a verification answer, send it in this recovery "
+            "chat when an OTP or identity step is active — free-text guidance "
+            "alone is not treated as a verified submission."
         ),
     )
 

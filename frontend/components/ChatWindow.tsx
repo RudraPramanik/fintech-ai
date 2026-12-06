@@ -1,70 +1,79 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import type { ChatMessage as ChatMessageType } from "@/lib/types";
+import { useEffect, useRef } from "react";
+import type { ConversationMessage } from "@/lib/types";
+import { AdaptiveComposer, type AnswerControl } from "./AdaptiveComposer";
 import { ChatMessage } from "./ChatMessage";
 
 type Props = {
-  messages: ChatMessageType[];
+  messages: ConversationMessage[];
   disabled?: boolean;
-  loading?: boolean;
-  onSend: (message: string) => Promise<void> | void;
+  askLoading?: boolean;
+  answerLoading?: boolean;
+  answerControl: AnswerControl;
+  answerDisabled?: boolean;
+  onAsk: (message: string) => Promise<void> | void;
+  onOtpAnswer: (otp: string) => Promise<void> | void;
+  onChallengeAnswer: (
+    challengeId: string,
+    answer: string,
+  ) => Promise<void> | void;
 };
 
 export function ChatWindow({
   messages,
   disabled = false,
-  loading = false,
-  onSend,
+  askLoading = false,
+  answerLoading = false,
+  answerControl,
+  answerDisabled = false,
+  onAsk,
+  onOtpAnswer,
+  onChallengeAnswer,
 }: Props) {
-  const [draft, setDraft] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text || disabled || loading) return;
-    setDraft("");
-    await onSend(text);
-  }
+  useEffect(() => {
+    const el = logRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages, askLoading, answerLoading]);
 
   return (
-    <section className="panel chat-panel" aria-labelledby="chat-heading">
+    <section
+      className="panel conversation-shell"
+      aria-labelledby="chat-heading"
+      data-testid="conversation-shell"
+    >
       <h2 id="chat-heading" className="panel-title">
         Recovery assistant
       </h2>
       <p className="panel-copy">
-        Chat is for guidance only. OTP and identity answers must use the dedicated
-        forms — chat never verifies or authorizes.
+        One chat with the recovery assistant. Reply to security prompts in this
+        same box, or ask for help — verification stays on the backend and the
+        assistant never authorizes a PIN reset.
       </p>
-      <div className="chat-log" role="log" aria-live="polite">
+      <div className="chat-log" role="log" aria-live="polite" ref={logRef}>
         {messages.length === 0 ? (
-          <p className="field-hint">Ask for help with the current recovery step.</p>
+          <p className="field-hint">
+            Start a recovery session to begin the conversation.
+          </p>
         ) : (
           messages.map((message) => (
             <ChatMessage key={message.id} message={message} />
           ))
         )}
       </div>
-      <form className="chat-composer" onSubmit={handleSubmit}>
-        <label htmlFor="chat-input" className="sr-only">
-          Message
-        </label>
-        <input
-          id="chat-input"
-          className="field-input"
-          value={draft}
-          disabled={disabled || loading}
-          placeholder="Ask a question…"
-          onChange={(e) => setDraft(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="btn-secondary"
-          disabled={disabled || loading || !draft.trim()}
-        >
-          {loading ? "Sending…" : "Send"}
-        </button>
-      </form>
+      <AdaptiveComposer
+        disabled={disabled}
+        askLoading={askLoading}
+        answerLoading={answerLoading}
+        answerControl={answerControl}
+        answerDisabled={answerDisabled}
+        onAsk={onAsk}
+        onOtpAnswer={onOtpAnswer}
+        onChallengeAnswer={onChallengeAnswer}
+      />
     </section>
   );
 }

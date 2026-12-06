@@ -6,38 +6,51 @@ type Props = {
   notice?: string | null;
 };
 
+/**
+ * Compact header progress strip — OTP, challenge counts, overall status.
+ * Must not host verification forms.
+ */
 export function VerificationStatus({ status, demoOtp, notice }: Props) {
   if (!status) {
     return (
-      <section className="panel" aria-labelledby="status-heading">
-        <h2 id="status-heading" className="panel-title">
+      <section
+        className="progress-strip"
+        aria-labelledby="status-heading"
+        data-testid="progress-strip"
+      >
+        <h2 id="status-heading" className="sr-only">
           Session status
         </h2>
-        <p className="panel-copy">Start a recovery session to begin.</p>
+        <p className="progress-idle">Start a recovery session to begin.</p>
       </section>
     );
   }
 
   const progressLabel = `${status.completed_challenges} / ${status.required_challenges}`;
   const blocked = status.locked_out || status.status === "EXPIRED";
+  const otpLabel = status.otp_verified ? "Verified" : "Pending";
 
   return (
-    <section className="panel" aria-labelledby="status-heading">
-      <h2 id="status-heading" className="panel-title">
+    <section
+      className="progress-strip"
+      aria-labelledby="status-heading"
+      data-testid="progress-strip"
+    >
+      <h2 id="status-heading" className="sr-only">
         Session status
       </h2>
-      <dl className="status-grid">
+      <dl className="progress-strip-grid">
         <div>
           <dt>Status</dt>
           <dd data-testid="session-status">{status.status}</dd>
         </div>
         <div>
-          <dt>Challenges</dt>
-          <dd data-testid="challenge-progress">{progressLabel}</dd>
+          <dt>OTP</dt>
+          <dd data-testid="otp-progress">{otpLabel}</dd>
         </div>
         <div>
-          <dt>OTP</dt>
-          <dd>{status.otp_verified ? "Verified" : "Pending"}</dd>
+          <dt>Challenges</dt>
+          <dd data-testid="challenge-progress">{progressLabel}</dd>
         </div>
         <div>
           <dt>Authorization</dt>

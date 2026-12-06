@@ -12,6 +12,8 @@ type Props = {
   disabled?: boolean;
   loading?: boolean;
   onSubmit: (answer: string) => Promise<void> | void;
+  /** When true, render as an in-timeline chat card instead of a standalone panel. */
+  embedded?: boolean;
 };
 
 export function ChallengeInput({
@@ -19,17 +21,40 @@ export function ChallengeInput({
   disabled = false,
   loading = false,
   onSubmit,
+  embedded = false,
 }: Props) {
+  const body = (
+    <>
+      <p className={embedded ? "chat-card-question" : "panel-copy"}>
+        {challenge.question}
+      </p>
+      <p className="field-hint" data-testid="active-challenge-type">
+        Active type: {challenge.challenge_type}
+      </p>
+      {renderInput(challenge, disabled, loading, onSubmit)}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div
+        className="chat-card"
+        data-testid="identity-challenge-card"
+        data-challenge-id={challenge.challenge_id}
+        aria-label="Identity challenge"
+      >
+        <span className="chat-role">Identity check</span>
+        {body}
+      </div>
+    );
+  }
+
   return (
     <section className="panel" aria-labelledby="challenge-heading">
       <h2 id="challenge-heading" className="panel-title">
         Identity challenge
       </h2>
-      <p className="panel-copy">{challenge.question}</p>
-      <p className="field-hint" data-testid="active-challenge-type">
-        Active type: {challenge.challenge_type}
-      </p>
-      {renderInput(challenge, disabled, loading, onSubmit)}
+      {body}
     </section>
   );
 }

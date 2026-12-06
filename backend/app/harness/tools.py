@@ -20,12 +20,12 @@ FORBIDDEN_TOOLS = frozenset(
 
 HELP_BY_STATUS = {
     "OTP_PENDING": (
-        "Enter the one-time passcode in the dedicated OTP field. "
-        "Chat cannot verify OTP codes."
+        "Reply in this recovery chat with the one-time passcode. "
+        "Only the backend OTP endpoint can verify the code."
     ),
     "IDENTITY_PENDING": (
-        "Answer the current identity challenge using the dedicated input control. "
-        "Chat guidance is informational only and does not verify answers."
+        "Reply in this recovery chat with the answer for the current identity "
+        "challenge. Guidance alone does not verify answers — the backend does."
     ),
     "AUTHORIZED": (
         "Demo authorization has already been issued by the backend. "
