@@ -24,7 +24,7 @@ SYNTHETIC_CUSTOMERS: tuple[SyntheticCustomer, ...] = (
     SyntheticCustomer(
         id="cust-001",
         registered_name="Rudra Himangshoo",
-        date_of_birth=date(1992, 3, 15),
+        date_of_birth=date(1997, 11, 25),
         last_transaction_amount=Decimal("1250.50"),
         nid_number="0123456789",
         passport_number="A1234567",

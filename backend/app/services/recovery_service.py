@@ -4,7 +4,7 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import Settings
@@ -183,7 +183,11 @@ def submit_answer(
     settings: Settings,
 ) -> dict:
     session = load_session(db, session_id)
-    customer = session.customer
+    # Row-lock the customer so concurrent incorrect answers cannot under-count failures.
+    customer = db.scalars(
+        select(Customer).where(Customer.id == session.customer_id).with_for_update()
+    ).one()
+    session.customer = customer
     require_active_session(session, customer)
 
     if not session.otp_verified or session.status != SessionStatus.IDENTITY_PENDING:
@@ -212,7 +216,13 @@ def submit_answer(
     if outcome == AnswerOutcome.INCOMPLETE:
         message = "Answer is incomplete; please clarify and resubmit"
     elif outcome == AnswerOutcome.INCORRECT:
-        customer.failed_answer_count += 1
+        # Atomic increment under the row lock so concurrent failures cannot under-count.
+        db.execute(
+            update(Customer)
+            .where(Customer.id == customer.id)
+            .values(failed_answer_count=Customer.failed_answer_count + 1)
+        )
+        db.refresh(customer)
         message = "Incorrect answer"
         if customer.failed_answer_count >= settings.lockout_threshold:
             customer.locked_out_at = _utcnow()

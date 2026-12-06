@@ -24,9 +24,9 @@ app = FastAPI(
     title="PIN Reset Harness Backend",
     description=(
         "Deterministic PIN recovery security boundary with LangGraph "
-        "conversational harness and browser CORS for the Milestone 3 frontend"
+        "conversational harness, guardrails/evals, and browser CORS"
     ),
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 

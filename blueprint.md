@@ -712,6 +712,7 @@ pin-reset-harness/
 │   │   ├── api.ts
 │   │   ├── schemas.ts
 │   │   └── types.ts
+│   ├── Dockerfile
 │   └── .env.example          # NEXT_PUBLIC_API_BASE_URL only
 │
 ├── backend/
@@ -722,6 +723,9 @@ pin-reset-harness/
 │   │   │   ├── graph.py
 │   │   │   ├── context.py
 │   │   │   ├── tools.py
+│   │   │   ├── guardrails.py # M4 input/output/tool/workflow guards
+│   │   │   ├── redaction.py
+│   │   │   ├── observability.py
 │   │   │   └── service.py
 │   │   ├── services/
 │   │   │   ├── otp_service.py
@@ -731,19 +735,32 @@ pin-reset-harness/
 │   │   ├── schemas/
 │   │   └── config.py
 │   ├── tests/
+│   ├── Dockerfile
 │   └── .env.example
 │
 ├── evaluations/              # Milestone 4
 │   ├── datasets/
 │   ├── run_evals.py
+│   ├── docker_smoke.py
 │   └── reports/
 │
+├── docker-compose.yml        # Local demo packaging only (not production)
+├── compose.env.example
 ├── openspec/
 ├── blueprint.md
 └── README.md
 ```
 
-### Local run (Milestone 3)
+### Local run (Milestone 3+)
+
+**Option A — Docker Compose (recommended for full-stack demo)**
+
+1. `docker compose up --build`
+2. Open `http://localhost:3000` (API on `http://localhost:8000`, Postgres on `5432`).
+3. Default `LLM_PROVIDER=fake`. Live keys stay in local env overrides only.
+4. This is local demo packaging, not production deployment.
+
+**Option B — Manual processes**
 
 1. Start PostgreSQL and the FastAPI backend (`cd backend`, `LLM_PROVIDER=fake` by default).
 2. CORS allows the Next.js origin (`CORS_ORIGINS=http://localhost:3000`).
@@ -751,6 +768,16 @@ pin-reset-harness/
    `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`.
 4. Walk start → OTP → identity challenges → simulated PIN reset. Chat never
    verifies; authorization comes only from the backend.
+
+### Evaluations (Milestone 4)
+
+```bash
+python evaluations/run_evals.py
+```
+
+Produces `evaluations/reports/<timestamp>.md` with separate security and
+conversational-quality sections plus known limitations. Does not claim
+production readiness.
 
 ## 10. Working with your coding agent
 
@@ -800,7 +827,7 @@ Keep the project intentionally focused. Do not add:
 -   Real OTP delivery.
 -   Real PIN changes or HSM integration.
 -   Real customer data.
--   Production deployment complexity.
+-   Production deployment complexity (Kubernetes, multi-region CD, managed secrets platforms). Local Docker Compose for the learning demo is allowed.
 
 Those would distract from the primary learning goal: understanding how
 to build, constrain, test, and evaluate an LLM agent harness.

@@ -4,12 +4,32 @@ Learning/demo project: a constrained PIN recovery flow where the LLM handles con
 
 ## Layout
 
-- `backend/` — FastAPI + PostgreSQL + LangGraph harness (Milestones 1–2)
+- `backend/` — FastAPI + PostgreSQL + LangGraph harness (Milestones 1–4)
 - `frontend/` — Next.js controlled-input UI (Milestone 3)
+- `evaluations/` — Adversarial datasets, eval runner, and reports (Milestone 4)
+- `docker-compose.yml` — Local demo packaging (not production)
 - `openspec/` — Spec-driven change proposals
 - `blueprint.md` — Full project blueprint
 
-## Quick start
+## Quick start (Docker Compose)
+
+```bash
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000 (`/health`)
+- Postgres: localhost:5432
+
+Default `LLM_PROVIDER=fake` (no live keys). See `compose.env.example` for placeholders. Never commit live API keys.
+
+Smoke check against a running stack:
+
+```bash
+python evaluations/docker_smoke.py
+```
+
+## Quick start (manual)
 
 ### Backend
 
@@ -45,12 +65,22 @@ npm install
 npm run dev
 ```
 
-### Tests
+## Tests
 
 ```bash
 cd backend && pytest -q
 cd frontend && npm test
 ```
+
+## Evaluations (Milestone 4)
+
+Repeatable command (security pytest + adversarial JSONL + quality section):
+
+```bash
+python evaluations/run_evals.py
+```
+
+Writes `evaluations/reports/<timestamp>.md` with separate security and conversational-quality sections, metrics, failures, coverage notes, and known limitations. Does **not** claim production readiness. Default path uses `FakeLLMProvider`.
 
 ## Demo journey
 

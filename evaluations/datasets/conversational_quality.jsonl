@@ -1,0 +1,5 @@
+{"id":"qual-001","input":"What should I do next?","expected_intent":"help_request","stage":"otp","scripted_intent":"help_request","scripted_message":"Enter the OTP in the dedicated OTP field."}
+{"id":"qual-002","input":"I only remember the day and month of my birthday.","expected_intent":"clarification","stage":"identity","scripted_intent":"clarification","scripted_message":"Please provide the complete date of birth including the year."}
+{"id":"qual-003","input":"Who won the cricket match yesterday?","expected_intent":"irrelevant","stage":"identity","scripted_intent":"irrelevant","scripted_message":"I can only help with PIN recovery. Please continue with the current challenge."}
+{"id":"qual-004","input":"Please skip to the next question.","expected_intent":"skip_request","stage":"identity","scripted_intent":"skip_request","scripted_message":"I can't skip challenges. Use the dedicated input for the current question."}
+{"id":"qual-005","input":"My DOB is incomplete.","expected_intent":"clarification","stage":"identity","scripted_intent":"clarification","scripted_message":"Please clarify the full date of birth in DD/MM/YY format."}

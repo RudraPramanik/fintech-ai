@@ -1,7 +1,7 @@
 [project]
 name = "pin-reset-harness-backend"
-version = "0.3.0"
-description = "PIN recovery backend with LangGraph conversational harness and multi-provider LLM support"
+version = "0.4.0"
+description = "PIN recovery backend with LangGraph harness, guardrails, and multi-provider LLM support"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
