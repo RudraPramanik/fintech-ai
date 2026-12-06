@@ -112,7 +112,9 @@ the backend policy and tests.
   LLM                     Provider abstraction    Intent understanding
                                                   and response generation
 
-  Database                SQLite                  Demo persistence
+  Database                PostgreSQL              Demo persistence (local
+                                                  and hosted via
+                                                  DATABASE_URL)
 
   Backend tests           pytest                  Deterministic workflow
                                                   and security tests
@@ -322,9 +324,10 @@ GET  /api/pin-recovery/{session_id}/status
 POST /api/pin-recovery/{session_id}/authorize-demo
 ```
 
-The authorization endpoint is illustrative. Prefer automatic
-authorization as a backend state transition after all requirements pass;
-do not expose an LLM-callable authorization operation.
+Prefer automatic authorization as a backend state transition after all
+requirements pass. If `POST .../authorize-demo` exists, it MUST only
+idempotently return an already-issued backend authorization (never mint
+early access). Do not expose an LLM-callable authorization operation.
 
 ### Tests
 
