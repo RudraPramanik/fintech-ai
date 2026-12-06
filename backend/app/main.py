@@ -20,8 +20,11 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="PIN Reset Harness Backend",
-    description="Milestone 1 deterministic PIN recovery security boundary",
-    version="0.1.0",
+    description=(
+        "Deterministic PIN recovery security boundary with LangGraph "
+        "conversational harness (Milestone 2)"
+    ),
+    version="0.2.0",
     lifespan=lifespan,
 )
 app.include_router(pin_recovery_router)

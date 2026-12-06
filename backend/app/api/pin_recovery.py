@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException
 
-from app.api.deps import AppSettings, DbSession
+from app.api.deps import AppSettings, DbSession, LLM
+from app.harness.schemas import ConversationRequest, ConversationResponse
+from app.harness import service as conversation_service
 from app.schemas.pin_recovery import (
     AnswerRequest,
     AnswerResponse,
@@ -112,5 +114,26 @@ def authorize_demo(session_id: str, db: DbSession):
     try:
         result = recovery_service.authorize_demo(db, session_id)
         return AuthorizeDemoResponse(**result)
+    except RecoveryError as err:
+        _raise(err)
+
+
+@router.post("/{session_id}/conversation", response_model=ConversationResponse)
+def conversation(
+    session_id: str,
+    body: ConversationRequest,
+    db: DbSession,
+    settings: AppSettings,
+    provider: LLM,
+):
+    # Intentionally ignore body.verified / authorized / is_verified
+    try:
+        return conversation_service.handle_conversation(
+            db,
+            session_id,
+            body.message,
+            settings,
+            provider,
+        )
     except RecoveryError as err:
         _raise(err)

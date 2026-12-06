@@ -23,6 +23,18 @@ class Settings(BaseSettings):
     demo_expose_otp: bool = True
     demo_auth_ttl_minutes: int = 15
 
+    # Conversational harness (Milestone 2). Default provider is fake for safe local/CI use.
+    llm_provider: str = "fake"
+    llm_api_key: str | None = None
+    llm_model: str = "gpt-4o-mini"
+    llm_timeout_seconds: float = 15.0
+    llm_max_retries: int = 2
+    llm_fallback_message: str = (
+        "I'm having trouble reaching the assistant right now. "
+        "Your recovery session is unchanged — please continue using the "
+        "dedicated OTP or identity verification fields, or try again shortly."
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

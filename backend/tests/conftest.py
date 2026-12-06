@@ -17,6 +17,7 @@ os.environ.setdefault("DEMO_EXPOSE_OTP", "true")
 os.environ.setdefault("REQUIRED_CHALLENGES", "3")
 os.environ.setdefault("LOCKOUT_THRESHOLD", "3")
 os.environ.setdefault("SESSION_TTL_MINUTES", "30")
+os.environ.setdefault("LLM_PROVIDER", "fake")
 
 from app.config import get_settings
 from app.db import get_db

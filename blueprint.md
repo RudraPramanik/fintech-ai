@@ -155,7 +155,8 @@ this learning objective.
                 +-------------+-------------+
                 |                           |
         Conversation route           Verification route
-                |                           |
+   POST .../conversation      OTP / challenge / answer /
+                |                 status / authorize-demo
            LANGGRAPH                 SECURITY SERVICES
                 |                           |
        +--------+---------+          +--------+----------+
@@ -165,7 +166,7 @@ this learning objective.
        |        |         |          |        |          |
        +--------+---------+          +--------+----------+
                 |                             |
-          Output guard                 SQLite database
+          Output guard               PostgreSQL database
                 |                       authoritative
                 |                        demo state
                 +-------------+---------------+
@@ -300,7 +301,7 @@ frontend.
 ### Implement
 
 1.  FastAPI project setup and configuration.
-2.  SQLite persistence for synthetic customers, recovery sessions,
+2.  PostgreSQL persistence for synthetic customers, recovery sessions,
     challenge progress, and failed attempts.
 3.  Mock banking data adapter with synthetic customer records.
 4.  Recovery session creation.
@@ -343,7 +344,7 @@ early access). Do not expose an LLM-callable authorization operation.
 
 ### Coding-agent task
 
-> Build Milestone 1 only. Use FastAPI, Python, Pydantic, SQLite, and
+> Build Milestone 1 only. Use FastAPI, Python, Pydantic, PostgreSQL, and
 > pytest. Implement a mock banking adapter using synthetic customers,
 > mock OTP, a deterministic identity challenge workflow, persistent
 > failed-attempt tracking, session expiry, challenge IDs, replay
